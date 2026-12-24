@@ -1,0 +1,33 @@
+name: Build AG CAPCUT PRO APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unzip project
+        run: |
+          unzip -o AG-CAPCUT-PRO-ANDROID-SOURCE.zip
+          cd ag_capcut_pro
+          chmod +x gradlew || true
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK
+        run: |
+          cd ag_capcut_pro
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AG-CAPCUT-PRO-APK
+          path: ag_capcut_pro/app/build/outputs/apk/debug/*.apk

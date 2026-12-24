@@ -23,9 +23,32 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract Android project
+        run: unzip -o AG-CAPCUT-PRO-ANDROID-SOURCE.zip
+
+      - name: Fix Java and Kotlin targets
         run: |
-          unzip -o AG-CAPCUT-PRO-ANDROID-SOURCE.zip
-          
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("ag_capcut_pro/app/build.gradle")
+          s = p.read_text()
+          s = s.replace(
+              "\n}\n\ndependencies",
+              """
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+
+          dependencies""",
+              1
+          )
+          p.write_text(s)
+          PY
+
       - name: Build APK
         run: |
           cd ag_capcut_pro
